@@ -1,0 +1,611 @@
+{
+  "info": {
+    "_postman_id": "83a9d790-5aff-4859-abb3-1686c288ec00",
+    "name": "Tienda Fullstack - API Collection",
+    "description": "Colección completa de endpoints para Products Service y Inventory Service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "13187927"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.collectionVariables.set('token', response.token);",
+                  "    console.log('Token guardado correctamente');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{products_url}}/api/v1/auth/login",
+              "host": [
+                "{{products_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Obtiene el token JWT. El token se guarda automáticamente en la variable {{token}} de la colección."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Products Service",
+      "item": [
+        {
+          "name": "Listar productos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{products_url}}/api/v1/products?page=0&size=10&sortBy=createdAt&sortDir=desc",
+              "host": [
+                "{{products_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt"
+                },
+                {
+                  "key": "sortDir",
+                  "value": "desc"
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "camisa",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Lista productos con paginación. Los parámetros status y search son opcionales — actívalos quitando el check."
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener producto por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{products_url}}/api/v1/products/{{product_id}}",
+              "host": [
+                "{{products_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "{{product_id}}"
+              ]
+            },
+            "description": "Obtiene un producto por su UUID. Reemplaza {{product_id}} con el UUID real."
+          },
+          "response": []
+        },
+        {
+          "name": "Crear producto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var response = pm.response.json();",
+                  "if (response.data && response.data.id) {",
+                  "    pm.collectionVariables.set('product_id', response.data.id);",
+                  "    console.log('Product ID guardado: ' + response.data.id);",
+                  "}"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"CAM-004\",\n  \"name\": \"Camisa Roja\",\n  \"price\": 25.99\n}"
+            },
+            "url": {
+              "raw": "{{products_url}}/api/v1/products",
+              "host": [
+                "{{products_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products"
+              ]
+            },
+            "description": "Crea un producto nuevo. El ID se guarda automáticamente en {{product_id}}."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar producto (parcial)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Camisa Roja Premium\",\n  \"price\": 35.99\n}"
+            },
+            "url": {
+              "raw": "{{products_url}}/api/v1/products/{{product_id}}",
+              "host": [
+                "{{products_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "{{product_id}}"
+              ]
+            },
+            "description": "Actualización parcial — solo manda los campos que quieres cambiar."
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar producto",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{products_url}}/api/v1/products/{{product_id}}",
+              "host": [
+                "{{products_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "{{product_id}}"
+              ]
+            },
+            "description": "Elimina un producto. Devuelve 204 sin cuerpo."
+          },
+          "response": []
+        },
+        {
+          "name": "Verificar si producto existe (interno)",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Api-Key",
+                "value": "internal-api-key-secret"
+              }
+            ],
+            "url": {
+              "raw": "{{products_url}}/api/v1/products/{{product_id}}/exists",
+              "host": [
+                "{{products_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "products",
+                "{{product_id}}",
+                "exists"
+              ]
+            },
+            "description": "Endpoint interno usado por Inventory Service. No requiere JWT, usa API Key. Devuelve 200 si existe, 404 si no."
+          },
+          "response": []
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{products_url}}/actuator/health",
+              "host": [
+                "{{products_url}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "description": "Verifica el estado del servicio. No requiere autenticación."
+          },
+          "response": []
+        },
+        {
+          "name": "Health Liveness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/actuator/health/liveness",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "actuator",
+                "health",
+                "liveness"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Health Readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/actuator/health/readiness",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8081",
+              "path": [
+                "actuator",
+                "health",
+                "readiness"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Inventory Service",
+      "item": [
+        {
+          "name": "Crear inventario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{product_id}}\",\n  \"available\": 100\n}"
+            },
+            "url": {
+              "raw": "{{inventory_url}}/api/v1/inventory",
+              "host": [
+                "{{inventory_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory"
+              ]
+            },
+            "description": "Crea el inventario para un producto. Llama internamente al Products Service para validar que el producto existe."
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar inventario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventory_url}}/api/v1/inventory/{{product_id}}",
+              "host": [
+                "{{inventory_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "{{product_id}}"
+              ]
+            },
+            "description": "Consulta el stock disponible de un producto."
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar stock",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"available\": 150\n}"
+            },
+            "url": {
+              "raw": "{{inventory_url}}/api/v1/inventory/{{product_id}}",
+              "host": [
+                "{{inventory_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "inventory",
+                "{{product_id}}"
+              ]
+            },
+            "description": "Actualiza el stock disponible de un producto."
+          },
+          "response": []
+        },
+        {
+          "name": "Ejecutar compra",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "UUID único por compra. Reutiliza el mismo para reintentos."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{product_id}}\",\n  \"quantity\": 5\n}"
+            },
+            "url": {
+              "raw": "{{inventory_url}}/api/v1/purchases",
+              "host": [
+                "{{inventory_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchases"
+              ]
+            },
+            "description": "Procesa una compra con locking pesimista. El Idempotency-Key usa $guid que Postman genera automáticamente — cámbialo por un UUID fijo si quieres probar idempotencia."
+          },
+          "response": []
+        },
+        {
+          "name": "Ejecutar compra - test idempotencia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "a1b2c3d4-e5f6-7890-abcd-ef1234567291",
+                "description": "Key fija para probar que la misma compra no se procesa dos veces."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{product_id}}\",\n  \"quantity\": 5\n}"
+            },
+            "url": {
+              "raw": "{{inventory_url}}/api/v1/purchases",
+              "host": [
+                "{{inventory_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchases"
+              ]
+            },
+            "description": "Ejecuta la misma compra dos veces con la misma key. La segunda vez devuelve la compra original sin descontar stock."
+          },
+          "response": []
+        },
+        {
+          "name": "Ejecutar compra - stock insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{product_id}}\",\n  \"quantity\": 99999\n}"
+            },
+            "url": {
+              "raw": "{{inventory_url}}/api/v1/purchases",
+              "host": [
+                "{{inventory_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "purchases"
+              ]
+            },
+            "description": "Intenta comprar más stock del disponible. Debe devolver 409 Conflict con mensaje claro."
+          },
+          "response": []
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{inventory_url}}/actuator/health",
+              "host": [
+                "{{inventory_url}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "description": "Verifica el estado del servicio."
+          },
+          "response": []
+        },
+        {
+          "name": "Health Liveness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/actuator/health/liveness",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "actuator",
+                "health",
+                "liveness"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Health Readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8082/actuator/health/readiness",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8082",
+              "path": [
+                "actuator",
+                "health",
+                "readiness"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "products_url",
+      "value": "http://localhost:8081",
+      "type": "string"
+    },
+    {
+      "key": "inventory_url",
+      "value": "http://localhost:8082",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "product_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
